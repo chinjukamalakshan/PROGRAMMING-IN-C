@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C Programming: Statements, Input/Output and Simple Programs</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fbfdfb;--ink:#14261d;--bar:#e3f2e6;--line:#9dc4a8;--accent:#1d6b45;--on:#fff;--mark:#ffe58a}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101b16;--ink:#e2efe6;--bar:#182a20;--line:#3d6350;--accent:#7fd3a4;--on:#0c1a12;--mark:#6b5a12}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'IBM Plex Sans',system-ui,sans-serif}
+main,header{max-width:860px;margin:auto;padding:16px}
+h1{font-size:2rem;line-height:1.2;margin:16px 0 4px}
+h2{margin-top:8px}
+pre,code,input,.term{font-family:'IBM Plex Mono',Consolas,monospace;font-size:.9rem}
+nav{display:flex;flex-wrap:wrap;gap:8px;border-bottom:3px double var(--line);padding-bottom:12px}
+button,select,input{font-size:1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 12px}
+button{cursor:pointer;font-family:inherit}
+button[aria-pressed=true],.go{background:var(--accent);color:var(--on);border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.code{border:1px solid var(--line);overflow-x:auto;margin:12px 0}
+.code div{white-space:pre;padding:0 12px;min-height:1.6em;font-family:'IBM Plex Mono',Consolas,monospace;font-size:.9rem;min-width:max-content}
+.code div:nth-child(even){background:var(--bar)}
+.code div.hit{background:var(--mark)}
+.code div[data-p]{cursor:pointer}
+.box{border-left:4px solid var(--accent);padding:4px 14px;margin:12px 0}
+.term{background:#08120c;color:#b9f5c9;padding:12px;border-radius:4px;white-space:pre-wrap;min-height:4em}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+input{width:130px}
+section[hidden]{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>Learning C: from statements to programs</h1>
+<p>Click, type and run to see how a C program works.</p>
+<nav id="nav"></nav>
+</header>
+<main>
+
+<section data-t="Program structure">
+<h2>Structure of a C program</h2>
+<p>Select any line to learn which part of the program it belongs to.</p>
+<div class="code" id="struct"></div>
+<div class="box" id="structInfo" aria-live="polite">Your explanation appears here.</div>
+</section>
+
+<section data-t="Statements">
+<h2>Statements</h2>
+<p>A statement is an instruction that the computer carries out. Simple statements end with a semicolon <code>;</code>.</p>
+<div class="row" id="stmtButtons"></div>
+<div class="code" id="stmtCode"></div>
+<div class="box" id="stmtInfo" aria-live="polite"></div>
+</section>
+
+<section data-t="Input and output">
+<h2>Output with printf()</h2>
+<p><code>printf()</code> displays text and values. A format specifier marks where a value goes.</p>
+<div class="row">
+<label>Type <select id="type"><option value="d">int (%d)</option><option value="f">float (%.2f)</option><option value="c">char (%c)</option><option value="s">string (%s)</option></select></label>
+<label>Value <input id="val" value="25"></label>
+</div>
+<div class="code" id="outCode"></div>
+<div class="term" id="outTerm" aria-live="polite"></div>
+
+<h2>Input with scanf()</h2>
+<p><code>scanf()</code> reads from the keyboard. <code>&amp;age</code> means "the address of age", which is where the value gets stored.</p>
+<div class="code" id="inCode"></div>
+<div class="row"><label>Keyboard <input id="age" inputmode="numeric" placeholder="e.g. 18"></label><button class="go" id="send">Press Enter</button></div>
+<div class="term" id="inTerm" aria-live="polite">Enter your age: </div>
+<p class="box">Common specifiers: <code>%d</code> int, <code>%f</code> float, <code>%lf</code> double (in scanf), <code>%c</code> char, <code>%s</code> string. Escape sequences: <code>\n</code> new line, <code>\t</code> tab.</p>
+</section>
+
+<section data-t="Simple programs">
+<h2>Simple programs</h2>
+<div class="row"><label>Program <select id="pick"></select></label></div>
+<div class="code" id="progCode"></div>
+<div class="row" id="inputs"></div>
+<div class="row"><button class="go" id="run">Run program</button><button id="step">Step through</button></div>
+<div class="term" id="progTerm" aria-live="polite"></div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+function show(el,lines){el.textContent='';return lines.map(t=>{const d=document.createElement('div');d.textContent=t;el.appendChild(d);return d})}
+function mark(rows,list){rows.forEach((r,i)=>r.classList.toggle('hit',list.includes(i)))}
+function button(parent,label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{[...parent.children].forEach(c=>c.setAttribute('aria-pressed',c===b));fn()};parent.appendChild(b);return b}
+
+/* Tabs */
+const sections=[...document.querySelectorAll('section')];
+sections.forEach(s=>button($('nav'),s.dataset.t,()=>sections.forEach(x=>x.hidden=x!==s)));
+$('nav').firstChild.click();
+
+/* Structure */
+const parts={
+doc:['Documentation section','A comment describing the program. The compiler ignores it.'],
+link:['Link section','#include brings in a header file. stdio.h declares printf() and scanf().'],
+def:['Definition section','#define creates a symbolic constant.'],
+glob:['Global declaration section','Variables and function prototypes declared here are visible to the code below.'],
+main:['main() function','Execution starts here. Every C program needs exactly one main().'],
+decl:['Declaration part','Local variables are declared with their data types.'],
+exec:['Executable part','Statements that do the work.'],
+ret:['Return statement','return 0 tells the operating system that the program finished successfully.'],
+sub:['Subprogram section','User-defined functions.']};
+const src=[['/* Area of a circle */','doc'],['#include <stdio.h>','link'],['#define PI 3.14159','def'],['float area(float r);','glob'],['','' ],['int main(void)','main'],['{','main'],['    float r = 5;','decl'],['    printf("Area = %.2f\\n", area(r));','exec'],['    return 0;','ret'],['}','main'],['',''],['float area(float r)','sub'],['{','sub'],['    return PI * r * r;','sub'],['}','sub']];
+const sr=show($('struct'),src.map(x=>x[0]));
+sr.forEach((row,i)=>{const p=src[i][1];if(!p)return;row.dataset.p=p;row.tabIndex=0;
+row.onclick=()=>{mark(sr,src.map((x,j)=>x[1]===p?j:-1));$('structInfo').textContent=parts[p][0]+': '+parts[p][1]};
+row.onkeydown=e=>{if(e.key==='Enter')row.click()}});
+
+/* Statements */
+[['Declaration',['int count;','float price = 9.5;'],'Reserves memory for a variable and names its type.'],
+['Expression',['total = a + b;','count++;'],'Calculates or assigns a value.'],
+['Compound',['{','    int t = a;','    a = b;','    b = t;','}'],'A block of statements in braces, treated as one unit.'],
+['Selection',['if (marks >= 40)','    printf("Pass");','else','    printf("Fail");'],'Chooses which statement to run. switch is also a selection statement.'],
+['Iteration',['for (i = 1; i <= 5; i++)','    printf("%d ", i);'],'Repeats a statement. while and do-while are the other loops.'],
+['Jump',['break;','continue;','return 0;'],'Transfers control elsewhere. goto also belongs here.'],
+['Null',[';'],'A lone semicolon that does nothing.']
+].forEach(([n,c,info])=>button($('stmtButtons'),n,()=>{show($('stmtCode'),c);$('stmtInfo').textContent=info}));
+$('stmtButtons').firstChild.click();
+
+/* printf */
+const defaults={d:'25',f:'3.14159',c:'A',s:'Hello'};
+function output(){
+const t=$('type').value,v=$('val').value;
+const spec=t==='f'?'%.2f':'%'+t;
+const name={d:'int x = ',f:'float x = ',c:'char x = ',s:'char x[] = '}[t];
+const q=t==='c'?"'":t==='s'?'"':'';
+const ok=t==='d'?/^-?\d+$/.test(v):t==='f'?v.trim()!==''&&isFinite(v):t==='c'?v.length===1&&!"'\\".includes(v):!/["\\]/.test(v);
+show($('outCode'),ok?[name+q+v+q+';',`printf("Value: ${spec}", x);`]:['// waiting for a valid value']);
+$('outTerm').textContent=ok?'Value: '+(t==='f'?Number(v).toFixed(2):v):'Enter a value that matches the chosen type (no quotes or backslashes).';
+}
+$('type').onchange=()=>{$('val').value=defaults[$('type').value];output()};
+$('val').oninput=output;output();
+
+/* scanf */
+show($('inCode'),['int age;','printf("Enter your age: ");','scanf("%d", &age);','printf("You are %d years old.", age);']);
+$('send').onclick=()=>{const v=$('age').value.trim();
+$('inTerm').textContent='Enter your age: '+v+'\n'+(/^\d{1,3}$/.test(v)?`You are ${Number(v)} years old.`:'(Simulator: type a whole number from 0 to 999.)')};
+$('age').onkeydown=e=>{if(e.key==='Enter')$('send').click()};
+
+/* Programs: body lines, inputs, logic */
+const progs=[
+{n:'Hello, World',v:[],body:['printf("Hello, World!\\n");'],f:()=>'Hello, World!'},
+{n:'Sum of two numbers',v:['a','b'],d:[12,30],body:['int a, b;','printf("Enter two integers: ");','scanf("%d %d", &a, &b);','printf("Sum = %d\\n", a + b);'],f:([a,b])=>`Sum = ${a+b}`},
+{n:'Area of a circle',v:['r'],d:[5],real:true,body:['float r;','printf("Enter radius: ");','scanf("%f", &r);','printf("Area = %.2f\\n", 3.14159 * r * r);'],f:([r])=>`Area = ${(3.14159*r*r).toFixed(2)}`},
+{n:'Even or odd',v:['n'],d:[7],body:['int n;','printf("Enter a number: ");','scanf("%d", &n);','if (n % 2 == 0)','    printf("Even\\n");','else','    printf("Odd\\n");'],f:([n])=>n%2===0?'Even':'Odd'},
+{n:'Swap two numbers',v:['a','b'],d:[3,9],body:['int a, b, t;','printf("Enter a and b: ");','scanf("%d %d", &a, &b);','t = a;','a = b;','b = t;','printf("a = %d, b = %d\\n", a, b);'],f:([a,b])=>`a = ${b}, b = ${a}`},
+{n:'Simple interest',v:['p','r','t'],d:[1000,5,2],real:true,body:['float p, r, t;','printf("Enter p, r, t: ");','scanf("%f %f %f", &p, &r, &t);','printf("Interest = %.2f\\n", p * r * t / 100);'],f:([p,r,t])=>`Interest = ${(p*r*t/100).toFixed(2)}`}];
+let rows,cur,at;
+function load(){
+cur=progs[$('pick').value];
+rows=show($('progCode'),['#include <stdio.h>','','int main(void)','{',...cur.body.map(l=>'    '+l),'    return 0;','}']);
+$('inputs').textContent='';
+cur.v.forEach((name,i)=>{const l=document.createElement('label'),x=document.createElement('input');x.type='number';x.step=cur.real?'any':'1';x.value=cur.d[i];x.oninput=reset;l.append(name+' ',x);$('inputs').appendChild(l)});
+reset();
+}
+function reset(){at=-1;mark(rows,[]);$('progTerm').textContent='Press Run program to see the output.'}
+function result(){
+const raw=[...$('inputs').querySelectorAll('input')].map(x=>x.value);
+const nums=raw.map(Number);
+if(raw.some((s,i)=>s===''||!(cur.real||Number.isInteger(nums[i]))))return cur.real?'Fill in every input with a number.':'Fill in every input with a whole number.';
+const prompt=cur.body.find(l=>l.includes('Enter'));
+return (prompt?prompt.split('"')[1]+raw.join(' ')+'\n':'')+cur.f(nums);
+}
+progs.forEach((p,i)=>$('pick').add(new Option(p.n,i)));
+$('pick').onchange=load;
+$('run').onclick=()=>{mark(rows,[]);at=-1;$('progTerm').textContent=result()};
+$('step').onclick=()=>{
+const last=cur.body.length+4;
+let order=[...cur.body.keys()].map(i=>i+4);
+if(cur.n==='Even or odd'){const n=Number($('inputs').querySelector('input').value);order=n%2===0?[4,5,6,7,8]:[4,5,6,7,9,10]}
+order.push(last);
+at=(at+1)%order.length;mark(rows,[order[at]]);
+$('progTerm').textContent=order[at]===last?result()+'\nProgram finished.':'Running line '+(order[at]+1)+'...';
+};
+load();
+</script>
+</body>
+</html>
